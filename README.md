@@ -23,7 +23,7 @@ advent-calendar/
 
 ## How it works
 
-**Date rule.** Door *N* unlocks at **00:00 UTC on December *N*** of the configured `year`, according to the device's system clock. The check runs again whenever a door is clicked, at the moment each door unlocks while the page is open, and when the tab becomes visible again. Clicking a locked door shakes it and shows when it opens, in UTC and in the visitor's local time.
+**Date rule.** Door *N* unlocks at **local midnight on December *N*** of the configured `year`, using the device's own clock and time zone. The check runs again whenever a door is clicked, at the moment each door unlocks while the page is open, and when the tab becomes visible again. Clicking a locked door shakes it and shows when it opens.
 
 **State.** Opened doors are stored in a cookie named after the year, for example `advent_2026=1.3.4`. The cookie has `Max-Age` set to one year, `SameSite=Lax`, and `Secure` when the page is served over HTTPS. Because the year is part of the name, each December starts with every door closed. The **Close all doors** link clears the cookie.
 

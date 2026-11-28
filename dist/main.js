@@ -2,21 +2,17 @@ import { ConfigNotFoundError, DAYS, loadConfig } from "./config.js";
 import { normalHref, parseRoute, routeKey } from "./route.js";
 import { DoorState } from "./state.js";
 /* ---------- Dates ---------- */
-/** The moment door `day` unlocks: 00:00 UTC on December <day>. */
+/** The moment door `day` unlocks: local midnight (device time zone) on December <day>. */
 function unlockTime(day, year) {
-    return Date.UTC(year, 11, day);
+    return new Date(year, 11, day).getTime();
 }
 /** Uses the device's system clock. */
 function isUnlocked(day, year) {
     return Date.now() >= unlockTime(day, year);
 }
-/** e.g. "Dec 2, 00:00 UTC (Dec 1, 7:00 PM your time)" */
-function describeUnlock(day, year) {
-    const t = new Date(unlockTime(day, year));
-    const local = t.toLocaleString(undefined, {
-        month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-    });
-    return `December ${day}, 00:00 UTC (${local} your time)`;
+/** e.g. "December 2 at midnight" (in the viewer's own time zone) */
+function describeUnlock(day, _year) {
+    return `December ${day} at midnight`;
 }
 /* ---------- Layout ---------- */
 /** Turns a calendar name into a number so each calendar gets its own door layout. */
@@ -130,7 +126,7 @@ class Calendar {
         }
         this.refresh();
     }
-    /** Re-evaluate locks against the clock, e.g. when midnight UTC passes with the page open. */
+    /** Re-evaluate locks against the clock, e.g. when local midnight passes with the page open. */
     refresh() {
         for (const v of this.views) {
             const open = this.canOpen(v.day);
@@ -259,7 +255,7 @@ async function main() {
         const state = new DoorState(config.year, superuser, route.name);
         const calendar = new Calendar(config, state, superuser, nameSeed(route.name));
         calendar.render();
-        // Re-check locks when the tab comes back (e.g. after the device slept past midnight UTC).
+        // Re-check locks when the tab comes back (e.g. after the device slept past midnight).
         document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible")
                 calendar.refresh();

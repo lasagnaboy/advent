@@ -1,21 +1,12 @@
-import { DAYS, loadConfig, type CalendarConfig, type DoorContent } from "./config.js";
+import { ConfigNotFoundError, DAYS, loadConfig, type CalendarConfig, type DoorContent } from "./config.js";
+import { normalHref, parseRoute, routeKey } from "./route.js";
 import { DoorState } from "./state.js";
-
-/* ---------- Routing ---------- */
-
-/**
- * Superuser mode is reached at <app>/root (needs a server rewrite to index.html)
- * or at <app>/#/root (works on any static host with no setup).
- */
-function isRootRoute(): boolean {
-  return /\/root\/?$/.test(location.pathname) || location.hash === "#/root";
-}
 
 /* ---------- Dates ---------- */
 
-/** The moment door `day` unlocks: 00:00 UTC on December <day>. */
+/** The moment door `day` unlocks: local midnight (device time zone) on December <day>. */
 function unlockTime(day: number, year: number): number {
-  return Date.UTC(year, 11, day);
+  return new Date(year, 11, day).getTime();
 }
 
 /** Uses the device's system clock. */
@@ -23,16 +14,20 @@ function isUnlocked(day: number, year: number): boolean {
   return Date.now() >= unlockTime(day, year);
 }
 
-/** e.g. "Dec 2, 00:00 UTC (Dec 1, 7:00 PM your time)" */
-function describeUnlock(day: number, year: number): string {
-  const t = new Date(unlockTime(day, year));
-  const local = t.toLocaleString(undefined, {
-    month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-  });
-  return `December ${day}, 00:00 UTC (${local} your time)`;
+/** e.g. "December 2 at midnight" (in the viewer's own time zone) */
+function describeUnlock(day: number, _year: number): string {
+  return `December ${day} at midnight`;
 }
 
 /* ---------- Layout ---------- */
+
+/** Turns a calendar name into a number so each calendar gets its own door layout. */
+function nameSeed(name: string | null): number {
+  if (!name) return 0;
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 100000;
+  return h;
+}
 
 /** Stable shuffled order (same every visit) so numbers look scattered like a real calendar. */
 function shuffledDays(seed: number): number[] {
@@ -141,6 +136,7 @@ class Calendar {
     private readonly config: CalendarConfig,
     private readonly state: DoorState,
     private readonly superuser: boolean,
+    private readonly layoutSeed: number,
   ) {}
 
   private canOpen(day: number): boolean {
@@ -155,7 +151,7 @@ class Calendar {
     document.title = this.config.title + (this.superuser ? " (superuser)" : "");
     $("title").textContent = this.config.title;
 
-    for (const day of shuffledDays(this.config.year)) {
+    for (const day of shuffledDays(this.config.year + this.layoutSeed)) {
       const view = this.buildDoor(day);
       this.views.push(view);
       list.append(view.cell);
@@ -164,7 +160,7 @@ class Calendar {
     this.refresh();
   }
 
-  /** Re-evaluate locks against the clock, e.g. when midnight UTC passes with the page open. */
+  /** Re-evaluate locks against the clock, e.g. when local midnight passes with the page open. */
   refresh(): void {
     for (const v of this.views) {
       const open = this.canOpen(v.day);
@@ -272,27 +268,44 @@ class Calendar {
 
 /* ---------- Boot ---------- */
 
-async function main(): Promise<void> {
-  try {
-    const config = await loadConfig();
+function showError(message: string, linkHome = true): void {
+  $("status").textContent = message;
+  if (linkHome) {
+    const a = document.createElement("a");
+    a.href = "./";
+    a.textContent = "Go to the main calendar";
+    $("status").append(" ", a);
+  }
+}
 
-    const wantsRoot = isRootRoute();
-    const superuser = wantsRoot && config.superuser;
-    if (wantsRoot && !config.superuser) {
+async function main(): Promise<void> {
+  const route = parseRoute();
+
+  // Changing the calendar name or #/root in the address bar reloads the app.
+  window.addEventListener("hashchange", () => {
+    if (routeKey(parseRoute()) !== routeKey(route)) location.reload();
+  });
+
+  if (route.error) {
+    showError(route.error);
+    return;
+  }
+
+  try {
+    const config = await loadConfig(route.configFile);
+
+    const superuser = route.superuser && config.superuser;
+    if (route.superuser && !config.superuser) {
       toast("Superuser mode is turned off for this calendar.");
     }
     $("su-banner").hidden = !superuser;
+    $<HTMLAnchorElement>("su-exit").href = normalHref(route);
 
-    const state = new DoorState(config.year, superuser);
-    const calendar = new Calendar(config, state, superuser);
+    const state = new DoorState(config.year, superuser, route.name);
+    const calendar = new Calendar(config, state, superuser, nameSeed(route.name));
     calendar.render();
 
-    // Switching between #/root and the normal view in the address bar reloads the app.
-    window.addEventListener("hashchange", () => {
-      if (isRootRoute() !== wantsRoot) location.reload();
-    });
-
-    // Re-check locks when the tab comes back (e.g. after the device slept past midnight UTC).
+    // Re-check locks when the tab comes back (e.g. after the device slept past midnight).
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") calendar.refresh();
     });
@@ -311,8 +324,14 @@ async function main(): Promise<void> {
     dialog.addEventListener("close", () => $("viewer-stage").replaceChildren());
   } catch (err) {
     console.error(err);
-    $("status").textContent =
-      "Couldn't load doors.txt. Serve this folder over http(s) rather than opening the file directly.";
+    if (err instanceof ConfigNotFoundError && route.name) {
+      showError(`There's no calendar called "${route.name}" (${route.configFile} wasn't found).`);
+    } else {
+      showError(
+        `Couldn't load ${route.configFile}. Serve this folder over http(s) rather than opening the file directly.`,
+        false,
+      );
+    }
   }
 }
 

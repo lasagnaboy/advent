@@ -8,7 +8,7 @@ export const DAYS = 24;
 export function parseConfig(text) {
     const config = {
         title: "Advent Calendar",
-        year: new Date().getUTCFullYear(),
+        year: new Date().getFullYear(),
         superuser: true,
         doors: new Map(),
     };
