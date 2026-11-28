@@ -2,6 +2,7 @@
 # Format:  day=URL   (day is 1–24). Lines starting with # are ignored.
 # Optional settings:
 #   year=2026    Which December the calendar is for (defaults to the current year).
+#   start=2026-11-30  Optional: date door 1 opens (local midnight); later doors follow daily.
 #   title=...    Heading shown at the top of the page.
 #   superuser=false   Disables the /root debugging route. Set this before going live.
 #

@@ -4,19 +4,26 @@ import { DoorState } from "./state.js";
 
 /* ---------- Dates ---------- */
 
-/** The moment door `day` unlocks: local midnight (device time zone) on December <day>. */
-function unlockTime(day: number, year: number): number {
-  return new Date(year, 11, day).getTime();
+/**
+ * The moment door `day` unlocks: local midnight (device time zone) on the start date
+ * plus `day - 1` days. The start date defaults to December 1 of the configured year.
+ */
+function unlockTime(day: number, config: CalendarConfig): number {
+  const s = config.start ?? { year: config.year, month: 11, day: 1 };
+  return new Date(s.year, s.month, s.day + day - 1).getTime();
 }
 
 /** Uses the device's system clock. */
-function isUnlocked(day: number, year: number): boolean {
-  return Date.now() >= unlockTime(day, year);
+function isUnlocked(day: number, config: CalendarConfig): boolean {
+  return Date.now() >= unlockTime(day, config);
 }
 
 /** e.g. "December 2 at midnight" (in the viewer's own time zone) */
-function describeUnlock(day: number, _year: number): string {
-  return `December ${day} at midnight`;
+function describeUnlock(day: number, config: CalendarConfig): string {
+  const date = new Date(unlockTime(day, config)).toLocaleDateString(undefined, {
+    month: "long", day: "numeric",
+  });
+  return `${date} at midnight`;
 }
 
 /* ---------- Layout ---------- */
@@ -140,7 +147,7 @@ class Calendar {
   ) {}
 
   private canOpen(day: number): boolean {
-    return this.superuser || isUnlocked(day, this.config.year);
+    return this.superuser || isUnlocked(day, this.config);
   }
 
   render(): void {
@@ -167,7 +174,7 @@ class Calendar {
       v.cell.classList.toggle("locked", !open);
       v.door.setAttribute(
         "aria-label",
-        open ? `Open door ${v.day}` : `Door ${v.day}, opens ${describeUnlock(v.day, this.config.year)}`,
+        open ? `Open door ${v.day}` : `Door ${v.day}, opens ${describeUnlock(v.day, this.config)}`,
       );
       if (open && this.state.isOpen(v.day)) this.reveal(v);
       else if (open && v.content) preload(tileImage(v.content));
@@ -181,7 +188,7 @@ class Calendar {
     if (this.superuser) return;
     const now = Date.now();
     const next = this.views
-      .map((v) => unlockTime(v.day, this.config.year))
+      .map((v) => unlockTime(v.day, this.config))
       .filter((t) => t > now)
       .sort((a, b) => a - b)[0];
     if (next === undefined) return;
@@ -195,10 +202,10 @@ class Calendar {
       $("status").textContent = `${this.state.count} of ${DAYS} doors opened (superuser)`;
       return;
     }
-    const available = this.views.filter((v) => isUnlocked(v.day, this.config.year)).length;
+    const available = this.views.filter((v) => isUnlocked(v.day, this.config)).length;
     $("status").textContent =
       available === 0
-        ? `The first door opens ${describeUnlock(1, this.config.year)}.`
+        ? `The first door opens ${describeUnlock(1, this.config)}.`
         : `${this.state.count} of ${available} available doors opened`;
   }
 
@@ -239,7 +246,7 @@ class Calendar {
         door.classList.remove("shake");
         void door.offsetWidth; // restart animation
         door.classList.add("shake");
-        toast(`Patience! Door ${day} opens ${describeUnlock(day, this.config.year)}.`);
+        toast(`Patience! Door ${day} opens ${describeUnlock(day, this.config)}.`);
         return;
       }
       if (!view.content) toast(`Nothing configured for day ${day}.`);

@@ -15,6 +15,11 @@ export type DoorContent =
 export interface CalendarConfig {
   title: string;
   year: number;
+  /**
+   * Local date door 1 unlocks (from "start=YYYY-MM-DD"); door N unlocks N-1 days later.
+   * Unset means December 1 of `year`.
+   */
+  start?: { year: number; month: number; day: number };
   /** Whether the /root superuser route is allowed (default true). */
   superuser: boolean;
   /** day (1–24) -> image or YouTube video */
@@ -27,7 +32,7 @@ export const DAYS = 24;
  * Parse the plain-text config.
  *   - blank lines and lines starting with # are ignored
  *   - "key=value" (also accepts "key: value")
- *   - numeric keys 1–24 are a YouTube link or an image URL; "title", "year", "superuser" are settings
+ *   - numeric keys 1–24 are a YouTube link or an image URL; "title", "year", "start", "superuser" are settings
  */
 export function parseConfig(text: string): CalendarConfig {
   const config: CalendarConfig = {
@@ -55,6 +60,10 @@ export function parseConfig(text: string): CalendarConfig {
     } else if (key === "year") {
       const y = Number(value);
       if (Number.isInteger(y)) config.year = y;
+    } else if (key === "start") {
+      const start = parseLocalDate(value);
+      if (start) config.start = start;
+      else console.warn(`doors.txt line ${i + 1}: start must look like 2026-11-30`);
     } else if (key === "superuser") {
       config.superuser = !/^(false|off|no|0)$/i.test(value);
     } else if (/^\d+$/.test(key)) {
@@ -69,6 +78,17 @@ export function parseConfig(text: string): CalendarConfig {
   });
 
   return config;
+}
+
+/** "2026-11-30" -> { year: 2026, month: 10, day: 30 } (month is 0-based, like Date). */
+function parseLocalDate(value: string): CalendarConfig["start"] | null {
+  const m = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (!m) return null;
+  const [year, month, day] = [Number(m[1]), Number(m[2]) - 1, Number(m[3])];
+  const d = new Date(year, month, day);
+  // Reject impossible dates such as 2026-02-31 that Date would roll over.
+  if (d.getFullYear() !== year || d.getMonth() !== month || d.getDate() !== day) return null;
+  return { year, month, day };
 }
 
 function parseDoorValue(value: string): DoorContent | null {

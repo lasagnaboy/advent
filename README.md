@@ -8,7 +8,7 @@ A single-page, responsive Advent calendar in plain HTML, CSS and TypeScript. It 
 advent-calendar/
 ├── index.html       Page shell: header, grid, lightbox, toast
 ├── styles.css       Responsive grid (4 columns on phones, 6 on wider screens) and the 3D door swing
-├── doors.txt        Configuration: day → YouTube link or image URL, plus title/year/superuser
+├── doors.txt        Configuration: day → YouTube link or image URL, plus title/year/start/superuser
 ├── serve.mjs        Local dev server (routes /root to index.html)
 ├── _redirects       /root rewrite for Netlify / Cloudflare Pages
 ├── src/
@@ -23,7 +23,7 @@ advent-calendar/
 
 ## How it works
 
-**Date rule.** Door *N* unlocks at **local midnight on December *N*** of the configured `year`, using the device's own clock and time zone. The check runs again whenever a door is clicked, at the moment each door unlocks while the page is open, and when the tab becomes visible again. Clicking a locked door shakes it and shows when it opens.
+**Date rule.** Door *N* unlocks at **local midnight on December *N*** of the configured `year`, using the device's own clock and time zone. To start on another day, add `start=2026-11-30`: door 1 then unlocks at local midnight on that date and each later door one day after the previous one. The check runs again whenever a door is clicked, at the moment each door unlocks while the page is open, and when the tab becomes visible again. Clicking a locked door shakes it and shows when it opens.
 
 **State.** Opened doors are stored in a cookie named after the year, for example `advent_2026=1.3.4`. The cookie has `Max-Age` set to one year, `SameSite=Lax`, and `Secure` when the page is served over HTTPS. Because the year is part of the name, each December starts with every door closed. The **Close all doors** link clears the cookie.
 
