@@ -1,0 +1,53 @@
+# Advent calendar configuration
+# Format:  day=URL   (day is 1–24). Lines starting with # are ignored.
+#   The URL can be a YouTube link (plays in a lightbox) or an image URL:
+#     7=https://www.youtube.com/watch?v=VIDEO_ID
+#     8=https://youtu.be/VIDEO_ID?t=45        (starts 45 seconds in)
+#     9=https://www.youtube.com/shorts/VIDEO_ID   (shown portrait)
+#    10=images/10.jpeg
+# Optional settings:
+#   year=2026    Which December the calendar is for (defaults to the current year).
+#   start=2026-11-30  Optional: date door 1 opens (local midnight); later doors follow daily.
+#   title=...    Heading shown at the top of the page.
+#   superuser=false   Disables the /root debugging route. Set this before going live.
+#
+# Door N unlocks at 00:00 UTC on December N, based on the device's clock.
+
+title=Nina's Advent Calendar 2026
+year=2026
+superuser=true
+
+# Advent calendar configuration (shuffled Flickr album 72177720337176398)
+# Format:  day=URL   (day is 1–24). Lines starting with # are ignored.
+
+title=Advent Calendar 2026
+year=2026
+superuser=false
+
+1=https://live.staticflickr.com/65535/55683239134_3b56a4b7c5_b.jpg
+2=https://live.staticflickr.com/65535/55683080081_c7f74b0e46_b.jpg
+3=https://live.staticflickr.com/65535/55683080766_0437f9a0d4_b.jpg
+4=https://live.staticflickr.com/65535/55683188348_7222ec4649_b.jpg
+5=https://live.staticflickr.com/65535/55683188588_e31009494d_b.jpg
+6=https://live.staticflickr.com/65535/55682070662_0df69d9eee_b.jpg
+7=https://live.staticflickr.com/65535/55683185138_5a943396c5_b.jpg
+8=https://live.staticflickr.com/65535/55683480375_3389025e4a_b.jpg
+9=https://live.staticflickr.com/65535/55683238669_7f132e4707_b.jpg
+10=https://live.staticflickr.com/65535/55683241644_30215a68c5_b.jpg
+11=https://live.staticflickr.com/65535/55683478845_e1a3e49be9_b.jpg
+12=https://live.staticflickr.com/65535/55683084291_565ce39d12_b.jpg
+13=https://live.staticflickr.com/65535/55683188388_888d1b923e_b.jpg
+14=https://live.staticflickr.com/65535/55683243329_58123d5703_b.jpg
+15=https://live.staticflickr.com/65535/55682074357_df5e3ffb22_b.jpg
+16=https://live.staticflickr.com/65535/55683244614_55a99b674b_b.jpg
+17=https://live.staticflickr.com/65535/55683242884_3d83a0f8e6_b.jpg
+18=https://live.staticflickr.com/65535/55683475130_691b7e9e20_b.jpg
+19=https://live.staticflickr.com/65535/55682075502_318b475f5d_b.jpg
+20=https://live.staticflickr.com/65535/55683480290_35304611eb_b.jpg
+21=https://live.staticflickr.com/65535/55683188918_f06c53c108_b.jpg
+22=https://live.staticflickr.com/65535/55683241659_7340617200_b.jpg
+23=https://live.staticflickr.com/65535/55683079326_4365d9aa51_b.jpg
+24=https://live.staticflickr.com/65535/55683187153_1d92004b2d_b.jpg
+
+# Spare photo, not used:
+#spare=https://live.staticflickr.com/65535/55683183398_5437b1b822_b.jpg

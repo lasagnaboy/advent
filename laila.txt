@@ -13,7 +13,7 @@
 #
 # Door N unlocks at 00:00 UTC on December N, based on the device's clock.
 
-title=Advent Calendar 2026
+title=Laila's Advent Calendar 2026
 year=2026
 superuser=true
 
