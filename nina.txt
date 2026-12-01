@@ -17,13 +17,6 @@ title=Nina's Advent Calendar 2026
 year=2026
 superuser=true
 
-# Advent calendar configuration (shuffled Flickr album 72177720337176398)
-# Format:  day=URL   (day is 1–24). Lines starting with # are ignored.
-
-title=Advent Calendar 2026
-year=2026
-superuser=false
-
 1=https://live.staticflickr.com/65535/55683239134_3b56a4b7c5_b.jpg
 2=https://live.staticflickr.com/65535/55683080081_c7f74b0e46_b.jpg
 3=https://live.staticflickr.com/65535/55683080766_0437f9a0d4_b.jpg
